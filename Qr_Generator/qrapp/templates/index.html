@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>QR Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg: #f8f9fb;
+    --card: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --accent: #2563eb;
+}
+
+body.dark {
+    --bg: #0f172a;
+    --card: #111827;
+    --text: #f9fafb;
+    --muted: #9ca3af;
+    --border: #1f2933;
+}
+
+* {
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .3s;
+}
+
+/* Card */
+.app {
+    width: 100%;
+    max-width: 520px;
+    background: var(--card);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 40px rgba(0,0,0,.08);
+    padding: 28px;
+}
+
+/* Header */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.header h1 {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+/* Toggle */
+.switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+}
+
+.switch input {
+    opacity: 0;
+}
+
+.slider {
+    position: absolute;
+    inset: 0;
+    background: #d1d5db;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.slider::before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: .3s;
+}
+
+input:checked + .slider {
+    background: var(--accent);
+}
+
+input:checked + .slider::before {
+    transform: translateX(20px);
+}
+
+/* Form */
+form {
+    display: grid;
+    gap: 18px;
+}
+
+label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+input[type="text"],
+select,
+input[type="color"] {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--accent);
+    outline: none;
+}
+
+/* Section */
+.section {
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    display: grid;
+    gap: 14px;
+}
+
+/* Button */
+button {
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    background: var(--accent);
+    color: white;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: .9;
+}
+
+/* QR Output */
+.output {
+    margin-top: 28px;
+    text-align: center;
+}
+
+.output img {
+    max-width: 220px;
+    border-radius: 16px;
+    background: white;
+    padding: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.15);
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.download {
+    background: #16a34a;
+}
+
+.secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+    <div class="header">
+        <h1>QR Code Generator</h1>
+
+        <label class="switch">
+            <input type="checkbox" id="themeToggle">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <div class="section">
+            <label>QR Color</label>
+            <input type="color" name="qr_color" value="#000000">
+
+            <label>QR Size</label>
+            <select name="qr_size">
+                <option value="200">Small</option>
+                <option value="300" selected>Medium</option>
+                <option value="400">Large</option>
+            </select>
+        </div>
+
+        <button type="submit">Generate QR</button>
+    </form>
+
+    {% if qr_image_base64 %}
+    <div class="output">
+        <img id="qrImg" src="data:image/png;base64,{{ qr_image_base64 }}">
+
+        <div class="actions">
+            <button class="download" onclick="downloadQR()">Download</button>
+            <a class="secondary" href="{% url 'generate_qr_code' %}">New QR</a>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+const toggle = document.getElementById("themeToggle");
+
+if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+    toggle.checked = true;
+}
+
+toggle.addEventListener("change", () => {
+    document.body.classList.toggle("dark");
+    localStorage.setItem("theme",
+        document.body.classList.contains("dark") ? "dark" : "light"
+    );
+});
+
+function downloadQR() {
+    const img = document.getElementById("qrImg");
+    const a = document.createElement("a");
+    a.href = img.src;
+    a.download = "qr-code.png";
+    a.click();
+}
+</script>
+</body>
+</html>
