@@ -2,27 +2,29 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>QR Generator</title>
+<title>QR Code Generator</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
 :root {
-    --bg: #f8f9fb;
-    --card: #ffffff;
-    --text: #111827;
-    --muted: #6b7280;
-    --border: #e5e7eb;
+    --bg: #f4f6fb;
+    --card: rgba(255,255,255,.9);
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
     --accent: #2563eb;
+    --accent-soft: rgba(37,99,235,.15);
+    --radius: 18px;
 }
 
 body.dark {
-    --bg: #0f172a;
-    --card: #111827;
-    --text: #f9fafb;
-    --muted: #9ca3af;
-    --border: #1f2933;
+    --bg: #020617;
+    --card: rgba(15,23,42,.9);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #1e293b;
 }
 
 * {
@@ -32,54 +34,59 @@ body.dark {
 
 body {
     margin: 0;
-    background: var(--bg);
+    background: linear-gradient(135deg, var(--bg), #e0e7ff);
     min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background .3s;
+    transition: .4s;
 }
 
 /* Card */
 .app {
     width: 100%;
-    max-width: 520px;
+    max-width: 560px;
     background: var(--card);
-    border-radius: 20px;
+    backdrop-filter: blur(14px);
+    border-radius: 26px;
     border: 1px solid var(--border);
-    box-shadow: 0 20px 40px rgba(0,0,0,.08);
-    padding: 28px;
+    box-shadow: 0 30px 60px rgba(0,0,0,.12);
+    padding: 32px;
+    animation: fadeUp .5s ease;
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 /* Header */
 .header {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    margin-bottom: 24px;
+    align-items: center;
+    margin-bottom: 28px;
 }
 
 .header h1 {
-    font-size: 20px;
-    font-weight: 600;
+    font-size: 22px;
+    font-weight: 700;
     color: var(--text);
 }
 
-/* Toggle */
+/* Theme Toggle */
 .switch {
     position: relative;
-    width: 44px;
-    height: 24px;
+    width: 48px;
+    height: 26px;
 }
 
-.switch input {
-    opacity: 0;
-}
+.switch input { display: none; }
 
 .slider {
     position: absolute;
     inset: 0;
-    background: #d1d5db;
+    background: #c7d2fe;
     border-radius: 999px;
     cursor: pointer;
     transition: .3s;
@@ -88,10 +95,10 @@ body {
 .slider::before {
     content: "";
     position: absolute;
-    height: 18px;
-    width: 18px;
+    width: 20px;
+    height: 20px;
     left: 3px;
-    bottom: 3px;
+    top: 3px;
     background: white;
     border-radius: 50%;
     transition: .3s;
@@ -102,18 +109,18 @@ input:checked + .slider {
 }
 
 input:checked + .slider::before {
-    transform: translateX(20px);
+    transform: translateX(22px);
 }
 
 /* Form */
 form {
     display: grid;
-    gap: 18px;
+    gap: 22px;
 }
 
 label {
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--muted);
 }
 
@@ -121,83 +128,101 @@ input[type="text"],
 select,
 input[type="color"] {
     width: 100%;
-    padding: 14px;
-    border-radius: 12px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
     border: 1px solid var(--border);
     background: transparent;
     color: var(--text);
     font-size: 14px;
+    transition: .2s;
 }
 
 input:focus,
 select:focus {
     border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
     outline: none;
 }
 
 /* Section */
 .section {
-    border-top: 1px solid var(--border);
-    padding-top: 18px;
     display: grid;
-    gap: 14px;
+    gap: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--border);
 }
 
 /* Button */
 button {
-    padding: 14px;
-    border-radius: 14px;
+    padding: 15px;
+    border-radius: 18px;
     border: none;
-    background: var(--accent);
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
     color: white;
     font-size: 15px;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
+    transition: .2s;
 }
 
 button:hover {
-    opacity: .9;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 25px rgba(37,99,235,.35);
 }
 
-/* QR Output */
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+/* Output */
 .output {
-    margin-top: 28px;
+    margin-top: 34px;
     text-align: center;
+    animation: fadeUp .4s ease;
 }
 
 .output img {
-    max-width: 220px;
-    border-radius: 16px;
+    max-width: 240px;
+    border-radius: 22px;
     background: white;
-    padding: 12px;
-    box-shadow: 0 10px 30px rgba(0,0,0,.15);
+    padding: 14px;
+    box-shadow: 0 15px 40px rgba(0,0,0,.25);
 }
 
 .actions {
     display: flex;
-    gap: 12px;
+    gap: 14px;
     justify-content: center;
-    margin-top: 20px;
+    margin-top: 22px;
 }
 
 .download {
-    background: #16a34a;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
 }
 
 .secondary {
     background: transparent;
     border: 1px solid var(--border);
     color: var(--text);
+    padding: 14px 18px;
+    border-radius: 16px;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.secondary:hover {
+    background: rgba(0,0,0,.05);
 }
 </style>
 </head>
 
 <body>
+
 <div class="app">
 
     <div class="header">
         <h1>QR Code Generator</h1>
-
         <label class="switch">
             <input type="checkbox" id="themeToggle">
             <span class="slider"></span>
@@ -210,24 +235,33 @@ button:hover {
         {{ form.as_p }}
 
         <div class="section">
-            <label>QR Color</label>
-            <input type="color" name="qr_color" value="#000000">
+            <div>
+                <label>QR Color</label>
+                <input type="color" name="qr_color" value="#000000">
+            </div>
 
-            <label>QR Size</label>
-            <select name="qr_size">
-                <option value="200">Small</option>
-                <option value="300" selected>Medium</option>
-                <option value="400">Large</option>
-            </select>
+            <div>
+                <label>QR Size</label>
+                <select name="qr_size">
+                    <option value="200">Small</option>
+                    <option value="300" selected>Medium</option>
+                    <option value="400">Large</option>
+                    <option value="500">Extra Large</option>
+                </select>
+            </div>
+
+            <label style="display:flex;align-items:center;gap:10px;">
+                <input type="checkbox" name="transparent">
+                Transparent Background
+            </label>
         </div>
 
-        <button type="submit">Generate QR</button>
+        <button type="submit" id="generateBtn">Generate QR Code</button>
     </form>
 
     {% if qr_image_base64 %}
     <div class="output">
         <img id="qrImg" src="data:image/png;base64,{{ qr_image_base64 }}">
-
         <div class="actions">
             <button class="download" onclick="downloadQR()">Download</button>
             <a class="secondary" href="{% url 'generate_qr_code' %}">New QR</a>
@@ -238,13 +272,12 @@ button:hover {
 </div>
 
 <script>
+/* Theme */
 const toggle = document.getElementById("themeToggle");
-
 if (localStorage.getItem("theme") === "dark") {
     document.body.classList.add("dark");
     toggle.checked = true;
 }
-
 toggle.addEventListener("change", () => {
     document.body.classList.toggle("dark");
     localStorage.setItem("theme",
@@ -252,13 +285,22 @@ toggle.addEventListener("change", () => {
     );
 });
 
+/* Loading */
+const btn = document.getElementById("generateBtn");
+document.querySelector("form").addEventListener("submit", () => {
+    btn.innerText = "Generating...";
+    btn.disabled = true;
+});
+
+/* Download */
 function downloadQR() {
     const img = document.getElementById("qrImg");
-    const a = document.createElement("a");
-    a.href = img.src;
-    a.download = "qr-code.png";
-    a.click();
+    const link = document.createElement("a");
+    link.href = img.src;
+    link.download = "qr-code-" + Date.now() + ".png";
+    link.click();
 }
 </script>
+
 </body>
 </html>

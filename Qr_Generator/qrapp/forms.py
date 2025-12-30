@@ -1,7 +1,9 @@
-
-
 from django import forms
 
-
 class QRCodeForm(forms.Form):
-    text = forms.CharField(label='Text to Encode', max_length=255)
+    text = forms.CharField(
+        label="Text / URL",
+        widget=forms.TextInput(attrs={
+            'placeholder': 'Enter text or URL'
+        })
+    )
